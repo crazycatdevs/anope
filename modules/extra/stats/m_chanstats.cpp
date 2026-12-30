@@ -503,7 +503,7 @@ class MChanstats : public Module
 		SmileysOther = block->Get<const Anope::string>("SmileysOther");
 		NSDefChanstats = block->Get<bool>("ns_def_chanstats");
 		CSDefChanstats = block->Get<bool>("cs_def_chanstats");
-		ExcludeBots = block->Get<bool>("exclude_bots");
+		ExcludeBots = block->Get<bool>("ExcludeBots");
 		Anope::string engine = block->Get<const Anope::string>("engine");
 		this->sql = ServiceReference<SQL::Provider>("SQL::Provider", engine);
 		if (sql)
@@ -530,7 +530,7 @@ class MChanstats : public Module
 
 	void OnTopicUpdated(User *source, Channel *c, const Anope::string &user, const Anope::string &topic) anope_override
 	{
-		if (!source || !source->IsIdentified() || !c->ci || !cs_stats.HasExt(c->ci))
+		if (!source || !source->IsIdentified() || !c->ci || !cs_stats.HasExt(c->ci) || (ExcludeBots && source->HasMode("B")))
 			return;
 		query = "CALL " + prefix + "chanstats_proc_update(@channel@, @nick@, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);";
 		query.SetValue("channel", c->name);
@@ -553,7 +553,7 @@ class MChanstats : public Module
  private:
 	void OnModeChange(Channel *c, User *u)
 	{
-		if (!u || !u->IsIdentified() || !c->ci || !cs_stats.HasExt(c->ci))
+		if (!u || !u->IsIdentified() || !c->ci || !cs_stats.HasExt(c->ci) || (ExcludeBots && u->HasMode("B")))
 			return;
 
 		query = "CALL " + prefix + "chanstats_proc_update(@channel@, @nick@, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0);";
@@ -581,7 +581,7 @@ class MChanstats : public Module
 
 	void OnPrivmsg(User *u, Channel *c, Anope::string &msg) anope_override
 	{
-		if (!c->ci || !cs_stats.HasExt(c->ci))
+		if (!c->ci || !cs_stats.HasExt(c->ci) || (ExcludeBots && u->HasMode("B")))
 			return;
 
 		size_t letters = msg.length();
@@ -648,9 +648,9 @@ class MChanstats : public Module
 			ci->Extend<bool>("CS_STATS");
 	}
 
-	void OnNickRegister(User *user, NickAlias *na, const Anope::string &)
+	void OnNickRegister(User *u, NickAlias *na, const Anope::string &)
 	{
-		if (NSDefChanstats)
+		if (NSDefChanstats && !(ExcludeBots && u->HasMode("B")))
 			na->nc->Extend<bool>("NS_STATS");
 	}
 };
