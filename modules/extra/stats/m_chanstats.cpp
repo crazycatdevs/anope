@@ -176,7 +176,7 @@ class MChanstats : public Module
 	SQL::Query query;
 	Anope::string SmileysHappy, SmileysSad, SmileysOther, prefix;
 	std::vector<Anope::string> TableList, ProcedureList, EventList;
-	bool NSDefChanstats, CSDefChanstats;
+	bool NSDefChanstats, CSDefChanstats, ExcludeBots;
 
 	void RunQuery(const SQL::Query &q)
 	{
@@ -503,6 +503,7 @@ class MChanstats : public Module
 		SmileysOther = block->Get<const Anope::string>("SmileysOther");
 		NSDefChanstats = block->Get<bool>("ns_def_chanstats");
 		CSDefChanstats = block->Get<bool>("cs_def_chanstats");
+		ExcludeBots = block->Get<bool>("exclude_bots");
 		Anope::string engine = block->Get<const Anope::string>("engine");
 		this->sql = ServiceReference<SQL::Provider>("SQL::Provider", engine);
 		if (sql)
